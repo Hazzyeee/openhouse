@@ -146,7 +146,7 @@ struct LightModeView {
   bool seenLh2 = false;          // ... a 2.0 station
   bool everLh2 = false;          // this device has sent a beam word this session
   double sinceLh2Light = 1e300;  // s since any device last had 2.0 light
-  // 1.0 + 2.0 switched on, SteamVR's database has a 2.0 station and none has been seen yet, and this device
+  // 1.0 + 2.0 switched on, no 2.0 station seen yet, and this device
   // still has looks left. In LH1 mode a device never sees 2.0 light, so with the 1.0 stations seen first
   // (a fresh room, nothing of the old one kept) every device stayed in LH1 mode and the 2.0 stations were
   // never found (live 2026-12-25/26, a fresh install: only the 1.0 stations, all session, on two systems).

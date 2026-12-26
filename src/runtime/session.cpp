@@ -1169,7 +1169,9 @@ void SessionImpl::UpdateLightMode(const DeviceId& id, Device& d) {
   view.dark = now_ - d.lastGoodLight;
   view.everLh2 = d.everLh2;
   view.sinceLh2Light = now_ - lastLh2Light_;
-  view.lookForLh2 = mixed_.enabled && view.knownLh2 && !view.seenLh2 && d.lh2Looks < runtime::kLh2Looks;
+  // Not only where SteamVR's database lists a 2.0 station: under the driver the room isn't taken from it, so
+  // a fresh room knows none (live 2026-12-26, the first fix never looked). The switch on says there are some.
+  view.lookForLh2 = mixed_.enabled && !view.seenLh2 && d.lh2Looks < runtime::kLh2Looks;
   const runtime::MixedLightStep step = runtime::ChooseLightMode(view);
   if (step.mode < 0) return;
   if (step.mode == 1 && d.lightMode == 0 && view.lookForLh2 && !view.seenLh2) ++d.lh2Looks;
