@@ -133,6 +133,9 @@ MixedLightStep ChooseLightMode(const LightModeView& v) {
     if (v.mode != 1) return {1, "2.0 stations lit"};
     return v.dark >= kDark && v.inMode >= kResend ? MixedLightStep{1, "re-send"} : MixedLightStep{};
   }
+  // Looking for 2.0 stations from LH1 mode: none there, the device is dark in LH2 mode and goes back (below,
+  // "room's bases"); one there, its light keeps the device in LH2 mode ("2.0 stations lit", above).
+  if (v.lookForLh2 && v.mode == 0 && !v.seenLh2 && v.inMode >= kLh2LookEvery) return {1, "looking for 2.0 stations"};
   if (v.dark < kDark) return {};
   // Once stations of one kind only have been seen, every device stays in that mode (one that sees nothing is
   // occluded); nothing seen yet in a room known to be one kind, the same. The command is sent again now and

@@ -360,6 +360,7 @@ class SessionImpl final : public Session, public InputSinkBase {
     double modeSince = 0, lastGoodLight = -1e300;  // host time
     // 1.0 and 2.0 stations together: see UpdateMixedLight.
     double lastPulse = -1e300, lastBeam = -1e300, lastTracked = -1e300, modeSent = -1e300, nextLightCheck = 0;
+    int lh2Looks = 0;  // runtime::LightModeView::lookForLh2
     double lastBeamDeviceTime = 0, lastPulseDeviceTime = 0;
     bool everLh2 = false;  // has sent a beam word this session
     // MixedLightOptions::preferLh2: since when a 2.0 station has lit it well without a break, and when one
@@ -1168,8 +1169,10 @@ void SessionImpl::UpdateLightMode(const DeviceId& id, Device& d) {
   view.dark = now_ - d.lastGoodLight;
   view.everLh2 = d.everLh2;
   view.sinceLh2Light = now_ - lastLh2Light_;
+  view.lookForLh2 = mixed_.enabled && view.knownLh2 && !view.seenLh2 && d.lh2Looks < runtime::kLh2Looks;
   const runtime::MixedLightStep step = runtime::ChooseLightMode(view);
   if (step.mode < 0) return;
+  if (step.mode == 1 && d.lightMode == 0 && view.lookForLh2 && !view.seenLh2) ++d.lh2Looks;
   usb_->SetOpticalSubProtocol(id, step.mode);
   if (step.mode != d.lightMode)
     Emit(SessionEventType::Log, id, id + ": light mode " + (step.mode ? "LH2" : "LH1") + " (" + step.why + ")");

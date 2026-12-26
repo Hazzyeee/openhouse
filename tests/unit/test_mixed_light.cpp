@@ -547,6 +547,29 @@ TEST(LightMode, LeavesLh1While2Point0StationsAreLit) {
   EXPECT_EQ(ChooseLightMode(v).mode, -1) << "a device that never sent 2.0 light (a 1.0-only one) stays";
 }
 
+TEST(LightMode, LooksFor2Point0StationsFromLh1) {
+  // Live 2026-12-25/26: a fresh room, the 1.0 stations seen first, every tracker kept in LH1 mode all session.
+  LightModeView v;
+  v.mode = 0;
+  v.knownLh1 = v.knownLh2 = v.seenLh1 = true;
+  v.inMode = 25;
+  EXPECT_EQ(ChooseLightMode(v).mode, -1) << "not switched on: stays, as before";
+  v.lookForLh2 = true;
+  const auto step = ChooseLightMode(v);
+  EXPECT_EQ(step.mode, 1);
+  EXPECT_EQ(std::string(step.why), "looking for 2.0 stations");
+  v.inMode = 5;
+  EXPECT_EQ(ChooseLightMode(v).mode, -1) << "not before its time";
+  v.inMode = 25;
+  v.seenLh2 = true;
+  EXPECT_EQ(ChooseLightMode(v).mode, -1) << "a 2.0 station already seen: nothing to look for";
+  // In LH2 mode, nothing there: dark, back to the 1.0 stations.
+  v.seenLh2 = false;
+  v.mode = 1;
+  v.inMode = v.dark = 3;
+  EXPECT_EQ(ChooseLightMode(v).mode, 0);
+}
+
 TEST(LightMode, OneKindSeenKeepsThatMode) {
   LightModeView v = InMixedRoom(1, 3.0, 3.0);
   v.seenLh2 = false;
